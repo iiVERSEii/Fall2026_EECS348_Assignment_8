@@ -1,0 +1,111 @@
+%PDF-1.4
+%xE2xE3xCFxD3
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [ 5 0 R 7 0 R ] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 5755 >>
+stream
+BT 0.10 0.22 0.38 rg /F2 18 Tf 48 748 Td (Assignment 8 - White-Box Statement Coverage) Tj ET
+BT 0.10 0.22 0.38 rg /F2 12 Tf 48 721 Td (Test Plan and Execution Results) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 702 Td (Execution date: 2026-12-10) Tj ET
+BT 0 0 0 rg /F1 8 Tf 48 689 Td () Tj ET
+BT 0.10 0.22 0.38 rg /F2 12 Tf 48 682 Td (Objective and scope) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 663 Td (Test the implementation in Assignment7.cpp using white-box scenarios selected from its control flow: CSV) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 650 Td (parser states, validation branches, import batching and errors, transaction commit/rollback,) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 637 Td (schema/query dispatch, Facade result handling, and startup error paths.) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 624 Td (The plan targets statement coverage. GCC gcov executable-line coverage is used as the practical C++) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 611 Td (statement-coverage proxy; branch figures are supplementary and are not the pass criterion.) Tj ET
+BT 0 0 0 rg /F1 8 Tf 48 598 Td () Tj ET
+BT 0.10 0.22 0.38 rg /F2 12 Tf 48 591 Td (Test setup) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 572 Td (Built with g++ 16.2.0 in C++17 mode and GCC coverage instrumentation. A temporary mock Connector/C++ was) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 559 Td (linked so production paths could execute without a database server; the mock records SQL and can return) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 546 Td (results or injected SQL errors.) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 533 Td (Synthetic CSV fixtures exercised all five table imports. No supplied assignment CSVs or live MySQL) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 520 Td (server were available, so this run verifies application control flow and generated SQL, not MySQL) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 507 Td (execution semantics.) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 494 Td (Also built the source CSV-only mode with -DASSIGNMENT7_CSV_TESTS_ONLY and ran its embedded tests.) Tj ET
+BT 0 0 0 rg /F1 8 Tf 48 481 Td () Tj ET
+BT 0.10 0.22 0.38 rg /F2 12 Tf 48 474 Td (White-box test cases) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 455 Td (TC-01 | CSV state machine: ordinary fields, comma-separated empty fields, quoted commas, doubled quotes,) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 442 Td (      CRLF, quoted newlines, and clean EOF. | PASS) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 429 Td (TC-02 | CSV error paths: quote inside an unquoted field, invalid text after closing quote, unterminated) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 416 Td (      quoted field with source line, and simulated stream read error. | PASS) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 403 Td (TC-03 | Header/row validation: matching case-insensitive header, headerless data, reordered or) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 390 Td (      wrong-width header, and row column-count mismatch. | PASS) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 377 Td (TC-04 | Value conversion: text with quote/backslash bytes, quoted empty and NULL text, whitespace,) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 364 Td (      unquoted NULL markers, integer/decimal values and signs, and invalid numeric input. | PASS) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 351 Td (TC-05 | File loader: UTF-8 BOM, CRLF, multiline text, blank rows, optional header, missing file, empty) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 338 Td (      file, malformed header, wrong field count, and source-line diagnostics. | PASS) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 325 Td (TC-06 | Batch insert: 251 source rows produce a full and partial batch; empty flush is ignored; SQL) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 312 Td (      failure includes filename and line range. | PASS) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 299 Td (TC-07 | Transaction paths: import all five CSVs and commit; fail a later file and attempt rollback;) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 286 Td (      report rollback failure without masking the original import error. | PASS) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 273 Td (TC-08 | Schema and counts: assert five drops plus five CREATE statements; import workflow issues five) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 260 Td (      post-commit table-count SELECTs. | PASS) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 247 Td (TC-09 | Facade result handling: non-result SQL, populated result set, visible SQL NULL, and unexpected) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 234 Td (      null result-set error. | PASS) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 221 Td (TC-10 | Assignment queries: assert all 12 SELECT flows plus ALICE INSERT and BOB UPDATE are dispatched) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 208 Td (      in order. | PASS) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 195 Td (TC-11 | Main success paths: configured environment, selected database check, all imports, and assignment) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 182 Td (      query execution; CSV-only mode also succeeds. | PASS) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 169 Td (TC-12 | Main failure paths: excessive arguments, missing required environment configuration, and) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 156 Td (      injected Connector SQL exception return failure status. | PASS) Tj ET
+BT 0 0 0 rg /F1 8 Tf 48 143 Td () Tj ET
+BT 0.10 0.22 0.38 rg /F2 12 Tf 48 136 Td (Execution results) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 117 Td (Coverage harness: PASS - 60 assertions passed.) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 104 Td (Built-in CSV-only suite: PASS - All CSV import tests passed.) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 91 Td (gcov for Assignment7.cpp: 95.87% executable source lines \(464/484\). Supplementary branch) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 78 Td (instrumentation: 84.48% of branches executed; 49.87% taken at least once.) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 65 Td (All planned scenarios completed successfully. No application assertion failed.) Tj ET
+BT 0 0 0 rg /F1 8 Tf 48 52 Td () Tj ET
+BT /F1 8 Tf 500 24 Td (Page 1 of 2) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 1291 >>
+stream
+BT 0.10 0.22 0.38 rg /F2 12 Tf 48 748 Td (Coverage notes and limits) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 729 Td (The remaining uncovered line entries include an ifstream seek-failure throw path that is not naturally) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 716 Td (inducible with ordinary local files, and source lines reported without a standalone executable operation) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 703 Td (\(including initializer-list/test scaffolding lines\). Failure-only test assertion paths are intentionally) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 690 Td (not triggered in a passing run. Therefore the measured line proxy is below 100%.) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 677 Td (The mock Connector validates call order, SQL text dispatch, result formatting, and error handling, but) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 664 Td (does not execute DDL/DML on MySQL or validate server-specific SQL behavior. Repeat integration checks) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 651 Td (with the supplied CSVs and intended MySQL database before relying on database results.) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 638 Td (Artifacts and temporary fixtures/mocks used for this run are not part of the deliverable; only this PDF) Tj ET
+BT 0 0 0 rg /F1 8.5 Tf 48 625 Td (is retained.) Tj ET
+BT /F1 8 Tf 500 24 Td (Page 2 of 2) Tj ET
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000023 00000 n 
+0000000072 00000 n 
+0000000137 00000 n 
+0000000207 00000 n 
+0000000282 00000 n 
+0000000418 00000 n 
+0000006224 00000 n 
+0000006360 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+7702
+%%EOF
