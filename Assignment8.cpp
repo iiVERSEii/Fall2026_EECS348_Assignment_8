@@ -354,6 +354,73 @@ static std::string numericLiteral(const Field& field, ColumnType type,
     return value;
 }
 
+static unsigned int datePart(const std::string& value,
+                             const std::string& source, size_t line) {
+    if (value.empty()) {
+        throw csvError(source, line, "invalid date value.");
+    }
+
+    unsigned int result = 0;
+    for (unsigned char ch : value) {
+        if (ch < '0' || ch > '9') {
+            throw csvError(source, line, "invalid date value.");
+        }
+        result = result * 10 + static_cast<unsigned int>(ch - '0');
+    }
+    return result;
+}
+
+static std::string normalizedDate(const Field& field,
+                                  const std::string& source, size_t line) {
+    const std::string value = trimAscii(field.value);
+    unsigned int year = 0;
+    unsigned int month = 0;
+    unsigned int day = 0;
+
+    if (value.size() == 10 && value[4] == '-' && value[7] == '-') {
+        year = datePart(value.substr(0, 4), source, line);
+        month = datePart(value.substr(5, 2), source, line);
+        day = datePart(value.substr(8, 2), source, line);
+    } else {
+        const size_t firstSlash = value.find('/');
+        const size_t secondSlash = firstSlash == std::string::npos
+            ? std::string::npos : value.find('/', firstSlash + 1);
+        if (firstSlash == std::string::npos ||
+            secondSlash == std::string::npos ||
+            value.find('/', secondSlash + 1) != std::string::npos ||
+            firstSlash > 2 || secondSlash - firstSlash - 1 > 2 ||
+            value.size() - secondSlash - 1 != 4) {
+            throw csvError(source, line, "invalid date value.");
+        }
+        month = datePart(value.substr(0, firstSlash), source, line);
+        day = datePart(value.substr(firstSlash + 1, secondSlash - firstSlash - 1),
+                       source, line);
+        year = datePart(value.substr(secondSlash + 1), source, line);
+    }
+
+    if (year < 1000 || year > 9999 || month < 1 || month > 12 || day < 1) {
+        throw csvError(source, line, "invalid date value.");
+    }
+
+    static const unsigned int daysPerMonth[] =
+        {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    unsigned int maxDay = daysPerMonth[month - 1];
+    const bool isLeapYear = year % 400 == 0 ||
+        (year % 4 == 0 && year % 100 != 0);
+    if (month == 2 && isLeapYear) {
+        ++maxDay;
+    }
+    if (day > maxDay) {
+        throw csvError(source, line, "invalid date value.");
+    }
+
+    std::ostringstream normalized;
+    normalized << std::setfill('0') << std::setw(4) << year << '-'
+               << std::setw(2) << month << '-'
+               << std::setw(2) << day;
+    return normalized.str();
+}
+
 // Encode text as hex so apostrophes/backslashes are independent of SQL mode.
 static std::string sqlLiteral(const Field& field, ColumnType type,
                               const std::string& source, size_t line) {
@@ -367,8 +434,10 @@ static std::string sqlLiteral(const Field& field, ColumnType type,
 
     static const char hex[] = "0123456789ABCDEF";
     std::string literal = "CONVERT(X'"; // Hex encoding avoids SQL-mode-sensitive quote/backslash escaping.
-    literal.reserve(23 + field.value.size() * 2);
-    for (unsigned char ch : field.value) { // Emit each original byte as two hex digits.
+    const std::string value = type == ColumnType::Date
+        ? normalizedDate(field, source, line) : field.value;
+    literal.reserve(23 + value.size() * 2);
+    for (unsigned char ch : value) { // Emit each original byte as two hex digits.
         literal += hex[ch >> 4];
         literal += hex[ch & 0x0F];
     }
@@ -796,6 +865,16 @@ static void runCsvTests() {
                         {"3.85", false}, csv_import::ColumnType::Decimal,
                         "test.csv", 2) == "3.85",
                     "valid decimal value was not preserved");
+        requireTest(csv_import::sqlLiteral(
+                        {"4/15/2008", false}, csv_import::ColumnType::Date,
+                        "faculty.csv", 2) ==
+                        "CONVERT(X'323030382D30342D3135' USING utf8mb4)",
+                    "slash-formatted date was not normalized to ISO format");
+        requireTest(csv_import::sqlLiteral(
+                        {"2008-04-15", false}, csv_import::ColumnType::Date,
+                        "faculty.csv", 2) ==
+                        "CONVERT(X'323030382D30342D3135' USING utf8mb4)",
+                    "ISO date was not preserved");
         requireTest(csv_import::sqlTuple(
                         {{"123-45-6789", false}, {"3.85", false}},
                         {{"StdNo", csv_import::ColumnType::Text},
@@ -815,6 +894,18 @@ static void runCsvTests() {
         }
         requireTest(rejectedInvalidNumber,
                     "invalid numeric SQL input was not rejected with its location");
+
+        bool rejectedInvalidDate = false;
+        try {
+            csv_import::sqlLiteral(
+                {"2/29/2007", false},
+                csv_import::ColumnType::Date, "faculty.csv", 7);
+        } catch (const std::runtime_error& error) {
+            rejectedInvalidDate =
+                std::string(error.what()).find("faculty.csv:7:") != std::string::npos;
+        }
+        requireTest(rejectedInvalidDate,
+                    "invalid calendar date was not rejected with its location");
     }
 
     {
