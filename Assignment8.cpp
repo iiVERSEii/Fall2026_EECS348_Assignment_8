@@ -435,7 +435,8 @@ static std::string sqlLiteral(const Field& field, ColumnType type,
     static const char hex[] = "0123456789ABCDEF";
     std::string literal = "CONVERT(X'"; // Hex encoding avoids SQL-mode-sensitive quote/backslash escaping.
     const std::string value = type == ColumnType::Date
-        ? normalizedDate(field, source, line) : field.value;
+        ? normalizedDate(field, source, line)
+        : (field.quoted ? field.value : trimAscii(field.value));
     literal.reserve(23 + value.size() * 2);
     for (unsigned char ch : value) { // Emit each original byte as two hex digits.
         literal += hex[ch >> 4];
@@ -850,9 +851,13 @@ static void runCsvTests() {
                         "test.csv", 2) == "NULL",
                     "unquoted blank was not interpreted as NULL");
         requireTest(csv_import::sqlLiteral(
-                        {"  ", false}, csv_import::ColumnType::Text,
+                        {"  ", true}, csv_import::ColumnType::Text,
                         "test.csv", 2) == "CONVERT(X'2020' USING utf8mb4)",
-                    "whitespace-only text was not preserved");
+                    "quoted whitespace-only text was not preserved");
+        requireTest(csv_import::sqlLiteral(
+                        {" SUMMER ", false}, csv_import::ColumnType::Text,
+                        "offering.csv", 2) == "CONVERT(X'53554D4D4552' USING utf8mb4)",
+                    "unquoted CSV padding was not trimmed");
         requireTest(csv_import::sqlLiteral(
                         {"NULL", true}, csv_import::ColumnType::Text,
                         "test.csv", 2) == "CONVERT(X'4E554C4C' USING utf8mb4)",
