@@ -685,10 +685,10 @@ static void populateTables(Facade& database, const std::string& csvDirectory) {
              {"StdLastName", csv_import::ColumnType::Text},
              {"StdCity", csv_import::ColumnType::Text},
              {"StdState", csv_import::ColumnType::Text},
-             {"StdZip", csv_import::ColumnType::Text},
              {"StdMajor", csv_import::ColumnType::Text},
              {"StdClass", csv_import::ColumnType::Text},
-             {"StdGPA", csv_import::ColumnType::Decimal}});
+             {"StdGPA", csv_import::ColumnType::Decimal},
+             {"StdZip", csv_import::ColumnType::Text}});
         database.sqlCommand("COMMIT"); // Publish rows only after every file imports successfully.
     } catch (...) { // Roll back earlier batches and preserve the original failure.
         const std::exception_ptr originalError = std::current_exception();
@@ -816,16 +816,31 @@ static void runCsvTests() {
         // Headers may differ in case, but their names and order must match the schema.
         const std::vector<csv_import::Column> columns = {
             {"StdNo", csv_import::ColumnType::Text},
-            {"StdGPA", csv_import::ColumnType::Decimal}
+            {"StdFirstName", csv_import::ColumnType::Text},
+            {"StdLastName", csv_import::ColumnType::Text},
+            {"StdCity", csv_import::ColumnType::Text},
+            {"StdState", csv_import::ColumnType::Text},
+            {"StdMajor", csv_import::ColumnType::Text},
+            {"StdClass", csv_import::ColumnType::Text},
+            {"StdGPA", csv_import::ColumnType::Decimal},
+            {"StdZip", csv_import::ColumnType::Text}
         };
         requireTest(csv_import::isHeader(
-                        {{"stdno", false}, {"stdgpa", false}},
+                        {{"stdno", false}, {"stdfirstname", false},
+                         {"stdlastname", false}, {"stdcity", false},
+                         {"stdstate", false}, {"stdmajor", false},
+                         {"stdclass", false}, {"stdgpa", false},
+                         {"stdzip", false}},
                         columns, "student.csv", 1),
-                    "case-insensitive matching header was not recognized");
+                    "student CSV header order was not recognized");
         bool rejectedReorderedHeader = false;
         try {
             csv_import::isHeader(
-                {{"StdGPA", false}, {"StdNo", false}},
+                {{"StdNo", false}, {"StdFirstName", false},
+                 {"StdLastName", false}, {"StdCity", false},
+                 {"StdState", false}, {"StdZip", false},
+                 {"StdMajor", false}, {"StdClass", false},
+                 {"StdGPA", false}},
                 columns, "student.csv", 1);
         } catch (const std::runtime_error& error) {
             rejectedReorderedHeader =
